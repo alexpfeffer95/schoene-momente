@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Schöne Momente</title>
+    
+    <!-- PWA & Mobile Meta-Tags für Vollbildmodus auf Android & iOS -->
+    <meta name="theme-color" content="#FAF7F2">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Schöne Momente">
+
+    <!-- Tailwind CSS für responsives, modernes Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter für maximale Lesbarkeit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+    <!-- Konfiguration der benutzerdefinierten Farbpalette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        creme: '#FAF7F2',
+                        cardwhite: '#FFFFFF',
+                        ink: '#2C2A29',
+                        inksoft: '#54504D',
+                        sage: '#5E8C6A',
+                        sagedark: '#486F52',
+                        sagelight: '#EBF2ED',
+                        terracotta: '#C87D55',
+                        terralight: '#F9ECE4',
+                        sun: '#D9A036',
+                        sunlight: '#FDF6E3',
+                        heart: '#D94E4E',
+                        heartlight: '#FCEAEA'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'Georgia', 'serif']
+                    },
+                    boxShadow: {
+                        soft: '0 6px 24px -4px rgba(44, 42, 41, 0.06), 0 2px 8px -2px rgba(44, 42, 41, 0.04)',
+                        pill: '0 2px 8px rgba(44, 42, 41, 0.05)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Sanftes Scrollen und angenehme Basis-Schriftgröße */
+        html {
+            scroll-behavior: smooth;
+            background-color: #FAF7F2;
+            color: #2C2A29;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 19px;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* Horizontale Filter-Leiste ohne hässlichen Scrollbalken */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Sanfte Einblend-Animation für neue Karten */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.55s ease-out forwards;
+        }
+
+        /* Sanftes Pulsieren beim Herz-Tipp */
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.28); }
+            75% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.4s ease-out;
+        }
+
+        /* Ruhiger Puls für die aktive Vorlese-Anzeige */
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .speaking-pulse {
+            animation: softPulse 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-creme text-ink min-h-screen flex flex-col">
+
+    <!-- ==========================================
+         KOPFBEREICH (Begrüßung & Familien-Button)
+    =========================================== -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-6 pb-3 sm:pt-8">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p id="current-date" class="text-base sm:text-lg font-medium text-sage tracking-wide mb-1">
+                    <!-- Wird per JS mit aktuellem Datum befüllt -->
+                </p>
+                <h1 id="greeting-title" class="font-serif text-3xl sm:text-4xl font-semibold text-ink tracking-tight leading-tight">
+                    Schöne Momente
+                </h1>
+            </div>
+
+            <!-- Unauffälliger Button für die Familie -->
+            <button 
+                id="open-family-modal"
+                type="button"
+                aria-label="Einstellungen für die Familie"
+                class="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-cardwhite/80 hover:bg-cardwhite text-inksoft border border-ink/10 shadow-pill transition-colors text-sm font-medium shrink-0 mt-1 focus:outline-none focus:ring-2 focus:ring-sage"
+            >
+                <svg class="w-5 h-5 text-inksoft" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span class="hidden sm:inline">Für Familie</span>
+            </button>
+        </div>
+        <p id="greeting-subtitle" class="text-lg sm:text-xl text-inksoft mt-2">
+            Lehnen Sie sich zurück und entdecken Sie heute etwas Schönes.
+        </p>
+    </header>
+
+    <!-- ==========================================
+         KATEGORIE-FILTER (Große, weiche Pill-Buttons)
+    =========================================== -->
+    <nav aria-label="Themen auswählen" class="sticky top-0 z-20 bg-creme/95 backdrop-blur-md border-b border-ink/5 py-3">
+        <div id="filter-container" class="max-w-2xl mx-auto px-4 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            <!-- Buttons werden per JS gerendert -->
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         HAUPTBEREICH (Ruhiger Social-Media-Feed)
+    =========================================== -->
+    <main class="w-full max-w-2xl mx-auto px-4 py-6 flex-grow">
+        <div id="feed-container" class="flex flex-col gap-7 sm:gap-9">
+            <!-- Karten werden hier dynamisch eingefügt -->
+        </div>
+
+        <!-- Bereich für "Mehr schöne Beiträge zeigen" -->
+        <div class="mt-10 mb-12 text-center">
+            <p class="text-lg text-inksoft mb-4">
+                Haben Sie Lust auf noch mehr schöne Geschichten?
+            </p>
+            <button 
+                id="load-more-btn"
+                type="button"
+                class="w-full sm:w-auto px-8 py-4 rounded-full bg-sage hover:bg-sagedark active:scale-[0.98] text-white font-semibold text-xl shadow-soft transition-all flex items-center justify-center gap-3 mx-auto focus:outline-none focus:ring-4 focus:ring-sage/30"
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Mehr schöne Beiträge zeigen
+            </button>
+        </div>
+    </main>
+
+    <!-- Sanfter Footer -->
+    <footer class="w-full max-w-2xl mx-auto px-4 pb-8 pt-2 text-center text-inksoft text-base">
+        <p>Mit Liebe zusammengestellt für ruhige und schöne Momente.</p>
+    </footer>
+
+    <!-- ==========================================
+         KLEINE RÜCKMELDE-NACHRICHT (Toast statt alert)
+    =========================================== -->
+    <div 
+        id="toast-message"
+        role="status"
+        aria-live="polite"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-6 py-3.5 rounded-full text-lg font-medium shadow-lg transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center gap-2 whitespace-nowrap"
+    >
+        <span id="toast-text">Gespeichert!</span>
+    </div>
+
+    <!-- ==========================================
+         MODAL: BEREICH FÜR DIE FAMILIE
+    =========================================== -->
+    <div 
+        id="family-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 backdrop-blur-sm p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="family-modal-title"
+    >
+        <div class="bg-cardwhite rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative">
+            <!-- Schließen-Button -->
+            <button 
+                id="close-family-modal"
+                type="button"
+                aria-label="Fenster schließen"
+                class="absolute top-5 right-5 p-2 rounded-full bg-creme hover:bg-ink/10 text-ink transition-colors"
+            >
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <h2 id="family-modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-2 pr-10">
+                Bereich für die Familie
+            </h2>
+            <p class="text-base text-inksoft mb-6">
+                Hier können Sie eigene schöne Fotos oder positive Nachrichten hinzufügen und Tipps zur Einrichtung auf dem Tablet nachlesen.
+            </p>
+
+            <!-- Tabs innerhalb des Modals -->
+            <div class="flex gap-2 border-b border-ink/10 pb-3 mb-6">
+                <button id="tab-add-btn" type="button" class="px-4 py-2 rounded-xl text-base font-semibold bg-sagelight text-sagedark transition-colors">
+                    Beitrag hinzufügen
+                </button>
+                <button id="tab-info-btn" type="button" class="px-4 py-2 rounded-xl text-base font-medium text-inksoft hover:bg-creme transition-colors">
+                    Android & RSS-Info
+                </button>
+            </div>
+
+            <!-- TAB 1: Neuen Beitrag hinzufügen -->
+            <div id="tab-add-content">
+                <form id="add-post-form" class="space-y-4">
+                    <div>
+                        <label for="post-title" class="block text-base font-semibold text-ink mb-1">Überschrift</label>
+                        <input 
+                            type="text" id="post-title" required
+                            placeholder="z. B. Liebe Grüße aus dem Garten"
+                            class="w-full px-4 py-3 rounded-xl border border-ink/20 bg-creme/50 focus:bg-white focus:border-sage focus:outline-none text-base"
+                        >
+                    </div>
+                    <div>
+                        <label for="post-category" class="block text-base font-semibold text-ink mb-1">Kategorie</label>
+                        <select 
+                            id="post-category"
+                            class="w-full px-4 py-3 rounded-xl border border-ink/20 bg-creme/50 focus:bg-white focus:border-sage focus:outline-none text-base"
+                        >
+                            <option value="Gute Nachrichten">Gute Nachrichten</option>
+                            <option value="Tiere & Natur">Tiere & Natur</option>
+                            <option value="Rezepte & Garten">Rezepte & Garten</option>
+                            <option value="Gedichte & Alltag">Gedichte & Alltag</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="post-text" class="block text-base font-semibold text-ink mb-1">Kurzer, positiver Text (2–4 Sätze)</label>
+                        <textarea 
+                            id="post-text" rows="3" required
+                            placeholder="Schreiben Sie hier etwas Schönes, Leichtes und Positives..."
+                            class="w-full px-4 py-3 rounded-xl border border-ink/20 bg-creme/50 focus:bg-white focus:border-sage focus:outline-none text-base"
+                        ></textarea>
+                    </div>
+                    <div>
+                        <label for="post-image" class="block text-base font-semibold text-ink mb-1">Bild-Link (URL)</label>
+                        <input 
+                            type="url" id="post-image"
+                            placeholder="https://... (leer lassen für ein Blumen-Bild)"
+                            class="w-full px-4 py-3 rounded-xl border border-ink/20 bg-creme/50 focus:bg-white focus:border-sage focus:outline-none text-base"
+                        >
+                    </div>
+                    <button 
+                        type="submit"
+                        class="w-full py-3.5 rounded-xl bg-sage hover:bg-sagedark text-white font-semibold text-lg transition-colors shadow-sm mt-2"
+                    >
+                        In den Feed aufnehmen
+                    </button>
+                </form>
+
+                <!-- Übersicht eigener Beiträge zum Verwalten -->
+                <div id="custom-posts-section" class="mt-8 pt-6 border-t border-ink/10 hidden">
+                    <h3 class="text-base font-semibold text-ink mb-3">Eigene gespeicherte Beiträge</h3>
+                    <div id="custom-posts-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Anleitung für Android & RSS -->
+            <div id="tab-info-content" class="hidden space-y-5 text-base text-inksoft leading-relaxed">
+                <div class="bg-creme rounded-2xl p-4 border border-ink/5">
+                    <h3 class="font-semibold text-ink text-lg mb-2">📱 Auf dem Android-Tablet installieren</h3>
+                    <ol class="list-decimal list-inside space-y-1.5">
+                        <li>Öffnen Sie diese Seite auf dem Tablet im <strong>Chrome-Browser</strong>.</li>
+                        <li>Tippen Sie oben rechts auf die <strong>drei Punkte (⋮)</strong>.</li>
+                        <li>Wählen Sie <strong>„Zum Startbildschirm hinzufügen“</strong> oder <strong>„App installieren“</strong>.</li>
+                        <li>Bestätigen Sie den Namen <em>„Schöne Momente“</em>.</li>
+                    </ol>
+                    <p class="mt-2 text-sm">Danach liegt die App als eigenes Symbol auf dem Startbildschirm und öffnet sich ohne störende Browser-Leiste.</p>
+                </div>
+
+                <div class="bg-sagelight rounded-2xl p-4 border border-sage/20">
+                    <h3 class="font-semibold text-sagedark text-lg mb-2">🔄 Automatische positive Nachrichten (RSS)</h3>
+                    <p>
+                        In dieser Version sind 14 handverlesene, positive Beiträge direkt eingebaut. Eigene Familien-Beiträge werden sicher im Browser (<code>localStorage</code>) gespeichert.
+                    </p>
+                    <p class="mt-2">
+                        <strong>Tipp für später:</strong> Sie können die positiven Nachrichten auch automatisch aus kuratierten RSS-Feeds (z. B. über ein kleines GitHub-Actions-Skript, das regelmäßig eine <code>news.json</code> erzeugt) in diese App nachladen lassen.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         ANWENDUNGSLOGIK (JavaScript)
+    =========================================== -->
+    <script>
+        // ------------------------------------------
+        // 1. KURATIERTE BASIS-DATENBANK (14 positive Beiträge)
+        // ------------------------------------------
+        const BASE_POSTS = [
+            {
+                id: 'news-1',
+                category: 'Gute Nachrichten',
+                title: 'Immer mehr Wildblumenwiesen in deutschen Städten',
+                text: 'In vielen Gemeinden und Städten werden ungenutzte Rasenflächen in bunte Blumenwiesen verwandelt. Darüber freuen sich nicht nur Bienen und Schmetterlinge, sondern auch viele Spaziergänger, die beim Vorbeigehen die Farbenpracht genießen.',
+                image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80',
+                source: 'Gute Nachrichten'
+            },
+            {
+                id: 'tier-1',
+                category: 'Tiere & Natur',
+                title: 'Kleines Eichhörnchen auf Erkundungstour',
+                text: 'Mit buschigem Schwanz und neugierigen Augen schaut dieses junge Eichhörnchen zwischen den Ästen hervor. Auf der Suche nach Nüssen und Bucheckern bringt es mit seinen flinken Sprüngen jeden Parkbesucher zum Schmunzeln.',
+                image: 'https://images.unsplash.com/photo-1507666405895-422eee7d517f?auto=format&fit=crop&w=900&q=80',
+                source: 'Naturmoment'
+            },
+            {
+                id: 'rezept-1',
+                category: 'Rezepte & Garten',
+                title: 'Der Duft von warmem Apfelkuchen',
+                text: 'Ein klassischer Apfelkuchen mit einer Prise Zimt und knusprigen Streuseln weckt die schönsten Erinnerungen an gemütliche Nachmittage. Am allerbesten schmeckt er noch leicht warm mit einem kleinen Klecks frischer Sahne.',
+                image: 'https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?auto=format&fit=crop&w=900&q=80',
+                source: 'Aus der Küche'
+            },
+            {
+                id: 'gedicht-1',
+                category: 'Gedichte & Alltag',
+                title: 'Ein kleiner Gedanke für heute',
+                text: '„Es muss nicht jeden Tag etwas Großes geschehen. Manchmal reicht eine warme Tasse Kaffee am Morgen, ein freundliches Lächeln oder ein Sonnenstrahl im Zimmer, um das Herz ganz leicht zu machen.“',
+                image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+                source: 'Weisheit des Tages'
+            },
+            {
+                id: 'news-2',
+                category: 'Gute Nachrichten',
+                title: 'Seehunde erholen sich prächtig in der Nordsee',
+                text: 'Naturschützer berichten von einer sehr erfreulichen Entwicklung: Immer mehr gesunde Seehund-Babys wachsen an unseren Küsten in Ruhe auf. Auf den Sandbänken genießen die Tiere gemeinsam die wärmende Sonne.',
+                image: 'https://images.unsplash.com/photo-1568430462989-44163eb1752f?auto=format&fit=crop&w=900&q=80',
+                source: 'Artenschutz-Erfolg'
+            },
+            {
+                id: 'tier-2',
+                category: 'Tiere & Natur',
+                title: 'Sonnenblumen drehen ihre Köpfe zum Licht',
+                text: 'Kaum eine Blume strahlt so viel Lebensfreude aus wie die Sonnenblume. Mit ihrem leuchtenden Gelb erinnert sie uns selbst an wolkigen Tagen daran, wie wunderbar und warm die Natur ist.',
+                image: 'https://images.unsplash.com/photo-1470509037663-253afd7f0f51?auto=format&fit=crop&w=900&q=80',
+                source: 'Garten & Natur'
+            },
+            {
+                id: 'news-3',
+                category: 'Gute Nachrichten',
+                title: 'Nachbarn legen gemeinsam einen neuen Kräutergarten an',
+                text: 'In einem kleinen Dorf haben sich Jung und Alt zusammengetan, um eine brachliegende Ecke am Marktplatz neu zu bepflanzen. Jetzt wachsen dort Rosmarin, Minze und Erdbeeren, von denen sich jeder eine Handvoll pflücken darf.',
+                image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=80',
+                source: 'Bürgerprojekt'
+            },
+            {
+                id: 'rezept-2',
+                category: 'Rezepte & Garten',
+                title: 'So bleiben Orchideen lange in Blüte',
+                text: 'Orchideen lieben einen hellen Platz auf der Fensterbank, aber keine pralle Mittagssonne. Ein kleines Tauchbad in zimmerwarmem Wasser einmal pro Woche sorgt dafür, dass ihre schönen Blüten viele Monate lang strahlen.',
+                image: 'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?auto=format&fit=crop&w=900&q=80',
+                source: 'Pflanzen-Tipp'
+            },
+            {
+                id: 'tier-3',
+                category: 'Tiere & Natur',
+                title: 'Das Rotkehlchen ist ein treuer Gartenfreund',
+                text: 'Mit seiner leuchtend roten Brust und seinem klaren Gesang ist das Rotkehlchen bei fast jedem beliebt. Es ist erstaunlich zutraulich und schaut gerne neugierig vorbei, wenn man sich auf die Terrasse oder ans Fenster setzt.',
+                image: 'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=900&q=80',
+                source: 'Vogelwelt'
+            },
+            {
+                id: 'news-4',
+                category: 'Gute Nachrichten',
+                title: 'Therapiehunde zaubern Lächeln in Seniorenheime',
+                text: 'In immer mehr Städten besuchen speziell ausgebildete, besonders ruhige Hunde regelmäßig ältere Menschen. Schon ein kurzes Streicheln des weichen Fells senkt die Unruhe und sorgt für viele heitere Geschichten und Gespräche.',
+                image: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=80',
+                source: 'Schöne Begegnung'
+            },
+            {
+                id: 'gedicht-2',
+                category: 'Gedichte & Alltag',
+                title: 'Kleiner Schmunzler zum Nachmittag',
+                text: 'Sagt eine Schnecke zur anderen, als sie eine Schildkröte überholen sieht: „Schau mal, die hat es aber eilig heute!“ Manchmal tut es einfach gut, die Dinge ganz gemütlich anzugehen und über Kleinigkeiten zu lachen.',
+                image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80',
+                source: 'Kleiner Schmunzler'
+            },
+            {
+                id: 'rezept-3',
+                category: 'Rezepte & Garten',
+                title: 'Frisches Bauernbrot mit knuspriger Kruste',
+                text: 'Gibt es einen schöneren Geruch als den von frisch gebackenem Brot? Eine Scheibe davon mit guter Butter und etwas Schnittlauch oder selbstgemachter Erdbeermarmelade ist ein kleines Fest für jeden Tag.',
+                image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+                source: 'Heimatküche'
+            },
+            {
+                id: 'news-5',
+                category: 'Gute Nachrichten',
+                title: 'Historischer Stadtpark erstrahlt in neuem Glanz',
+                text: 'Nach liebevoller Pflege wurden in einem beliebten Stadtpark neue, bequeme Holzbänke im Schatten alter Bäume aufgestellt. So können alle Besucher wieder entspannt das Rauschen der Blätter genießen.',
+                image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80',
+                source: 'Aus den Regionen'
+            },
+            {
+                id: 'tier-4',
+                category: 'Tiere & Natur',
+                title: 'Verspieltes Kätzchen genießt die Sonne',
+                text: 'Katzen sind wahre Meister darin, es sich gemütlich zu machen. Auf einer weichen Decke in der Sonne lässt es sich wunderbar dösen und träumen – ein beruhigender Anblick, der sofort gute Laune macht.',
+                image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80',
+                source: 'Tierfreund'
+            }
+        ];
+
+        const CATEGORIES = [
+            'Alles',
+            'Gute Nachrichten',
+            'Tiere & Natur',
+            'Rezepte & Garten',
+            'Gedichte & Alltag'
+        ];
+
+        const CATEGORY_STYLES = {
+            'Gute Nachrichten': 'bg-sagelight text-sagedark',
+            'Tiere & Natur': 'bg-sunlight text-[#8C6218]',
+            'Rezepte & Garten': 'bg-terralight text-[#945331]',
+            'Gedichte & Alltag': 'bg-[#EFEAF5] text-[#5B4775]'
+        };
+
+        // Fallback-Bild, falls ein externes Bild mal nicht lädt
+        const FALLBACK_IMAGE = 'https://placehold.co/800x500/EBF2ED/486F52?text=Sch%C3%B6ner+Moment';
+
+        // ------------------------------------------
+        // 2. ZUSTAND (State) & LocalStorage
+        // ------------------------------------------
+        let activeCategory = 'Alles';
+        let likedPosts = JSON.parse(localStorage.getItem('sm_liked_posts') || '{}');
+        let customPosts = JSON.parse(localStorage.getItem('sm_custom_posts') || '[]');
+        let currentSpeakingId = null;
+
+        // Alle verfügbaren Posts zusammenführen (eigene zuerst)
+        function getAllPosts() {
+            return [...customPosts, ...BASE_POSTS];
+        }
+
+        // Fisher-Yates-Shuffle für abwechslungsreiches Nachladen
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ------------------------------------------
+        // 3. BEGRÜSSUNG & DATUM
+        // ------------------------------------------
+        function initGreeting() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+            const formattedDate = now.toLocaleDateString('de-DE', dateOptions);
+            document.getElementById('current-date').textContent = formattedDate;
+
+            const hour = now.getHours();
+            let greeting = 'Schöne Momente';
+            let subtitle = 'Lehnen Sie sich zurück und entdecken Sie heute etwas Schönes.';
+            if (hour >= 5 && hour < 12) {
+                greeting = 'Guten Morgen';
+                subtitle = 'Ein schöner, ruhiger Start in den Tag für Sie.';
+            } else if (hour >= 12 && hour < 18) {
+                greeting = 'Guten Tag';
+                subtitle = 'Schön, dass Sie da sind. Viel Freude beim Stöbern.';
+            } else if (hour >= 18 && hour < 22) {
+                greeting = 'Guten Abend';
+                subtitle = 'Noch ein paar schöne, ruhige Momente zum Ausklang.';
+            } else {
+                greeting = 'Ruhige Nacht';
+                subtitle = 'Hier finden Sie entspannte und freundliche Geschichten.';
+            }
+            document.getElementById('greeting-title').textContent = greeting;
+            document.getElementById('greeting-subtitle').textContent = subtitle;
+        }
+
+        // ------------------------------------------
+        // 4. TOAST-BENACHRICHTIGUNG (statt alert)
+        // ------------------------------------------
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // ------------------------------------------
+        // 5. FILTER-BUTTONS RENDERN
+        // ------------------------------------------
+        function renderFilters() {
+            const container = document.getElementById('filter-container');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const isActive = activeCategory === cat;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = cat;
+                btn.className = isActive
+                    ? 'px-5 py-3 rounded-full text-lg font-semibold whitespace-nowrap transition-all bg-sage text-white shadow-pill shrink-0'
+                    : 'px-5 py-3 rounded-full text-lg font-medium whitespace-nowrap transition-all bg-cardwhite text-inksoft border border-ink/10 hover:bg-sagelight hover:text-sagedark shrink-0';
+
+                btn.addEventListener('click', () => {
+                    activeCategory = cat;
+                    stopSpeaking();
+                    renderFilters();
+                    renderFeed(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+
+                container.appendChild(btn);
+            });
+        }
+
+        // ------------------------------------------
+        // 6. VORLESE-FUNKTION (Web Speech API)
+        // ------------------------------------------
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            currentSpeakingId = null;
+            updateSpeakingButtons();
+        }
+
+        function toggleSpeak(postId, textToRead) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Vorlesen wird auf diesem Gerät nicht unterstützt.');
+                return;
+            }
+
+            if (currentSpeakingId === postId) {
+                stopSpeaking();
+                return;
+            }
+
+            stopSpeaking();
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.88; // Etwas ruhigeres, gut verständliches Tempo
+            utterance.pitch = 1.0;
+
+            utterance.onend = () => {
+                currentSpeakingId = null;
+                updateSpeakingButtons();
+            };
+            utterance.onerror = () => {
+                currentSpeakingId = null;
+                updateSpeakingButtons();
+            };
+
+            currentSpeakingId = postId;
+            updateSpeakingButtons();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function updateSpeakingButtons() {
+            document.querySelectorAll('[data-speak-btn]').forEach(btn => {
+                const id = btn.getAttribute('data-speak-btn');
+                const label = btn.querySelector('.speak-label');
+                if (id === currentSpeakingId) {
+                    btn.classList.add('bg-sagelight', 'text-sagedark', 'border-sage', 'speaking-pulse');
+                    btn.classList.remove('bg-creme', 'text-ink', 'border-ink/10');
+                    label.textContent = 'Stoppen';
+                } else {
+                    btn.classList.remove('bg-sagelight', 'text-sagedark', 'border-sage', 'speaking-pulse');
+                    btn.classList.add('bg-creme', 'text-ink', 'border-ink/10');
+                    label.textContent = 'Vorlesen';
+                }
+            });
+        }
+
+        // ------------------------------------------
+        // 7. FEED-KARTE ERSTELLEN
+        // ------------------------------------------
+        function createPostCard(post, uniqueRenderKey) {
+            const isLiked = !!likedPosts[post.id];
+            const badgeClass = CATEGORY_STYLES[post.category] || 'bg-sagelight text-sagedark';
+
+            const article = document.createElement('article');
+            article.className = 'bg-cardwhite rounded-3xl shadow-soft overflow-hidden border border-ink/5 animate-fade-up';
+
+            // Sicheres Escaping für Text
+            const safeTitle = escapeHtml(post.title);
+            const safeText = escapeHtml(post.text);
+            const safeCategory = escapeHtml(post.category);
+            const safeImage = post.image && post.image.trim() !== '' ? post.image : FALLBACK_IMAGE;
+
+            article.innerHTML = `
+                <!-- Bildbereich mit angenehmem Seitenverhältnis -->
+                <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-sagelight overflow-hidden">
+                    <img 
+                        src="${safeImage}" 
+                        alt="${safeTitle}"
+                        loading="lazy"
+                        onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';"
+                        class="w-full h-full object-cover"
+                    >
+                </div>
+
+                <!-- Textbereich -->
+                <div class="p-6 sm:p-7">
+                    <!-- Kategorie-Plakette -->
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="inline-block px-4 py-1.5 rounded-full text-sm sm:text-base font-semibold ${badgeClass}">
+                            ${safeCategory}
+                        </span>
+                    </div>
+
+                    <!-- Große Überschrift -->
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink leading-snug mb-3">
+                        ${safeTitle}
+                    </h2>
+
+                    <!-- Leicht lesbarer Fließtext -->
+                    <p class="text-[19px] sm:text-[20px] text-inksoft leading-relaxed mb-6">
+                        ${safeText}
+                    </p>
+
+                    <!-- Große, freundliche Aktions-Buttons -->
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 pt-4 border-t border-ink/5">
+                        <!-- Gefällt mir (Herz) -->
+                        <button 
+                            type="button"
+                            data-like-btn="${post.id}"
+                            class="flex-1 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl text-lg sm:text-xl font-semibold transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-heart/20 ${
+                                isLiked 
+                                    ? 'bg-heartlight text-heart border border-heart/20' 
+                                    : 'bg-creme hover:bg-heartlight/70 text-ink border border-ink/10'
+                            }"
+                        >
+                            <svg class="w-7 h-7 heart-icon transition-transform ${isLiked ? 'fill-heart text-heart' : 'fill-none text-inksoft'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            <span class="like-label">${isLiked ? 'Schön!' : 'Gefällt mir'}</span>
+                        </button>
+
+                        <!-- Vorlesen -->
+                        <button 
+                            type="button"
+                            data-speak-btn="${uniqueRenderKey}"
+                            class="flex-1 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl text-lg sm:text-xl font-semibold bg-creme hover:bg-sagelight text-ink border border-ink/10 transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-sage/20"
+                        >
+                            <svg class="w-7 h-7 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                            </svg>
+                            <span class="speak-label">Vorlesen</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Event: Herz anklicken
+            const likeBtn = article.querySelector(`[data-like-btn="${post.id}"]`);
+            likeBtn.addEventListener('click', () => {
+                const nowLiked = !likedPosts[post.id];
+                if (nowLiked) {
+                    likedPosts[post.id] = true;
+                    showToast('Schön, dass es Ihnen gefällt! ❤️');
+                } else {
+                    delete likedPosts[post.id];
+                }
+                localStorage.setItem('sm_liked_posts', JSON.stringify(likedPosts));
+
+                // Alle sichtbaren Karten mit derselben Post-ID aktualisieren
+                document.querySelectorAll(`[data-like-btn="${post.id}"]`).forEach(b => {
+                    const icon = b.querySelector('.heart-icon');
+                    const label = b.querySelector('.like-label');
+                    if (nowLiked) {
+                        b.className = 'flex-1 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl text-lg sm:text-xl font-semibold transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-heart/20 bg-heartlight text-heart border border-heart/20';
+                        icon.classList.add('fill-heart', 'text-heart', 'heart-pop');
+                        icon.classList.remove('fill-none', 'text-inksoft');
+                        label.textContent = 'Schön!';
+                        setTimeout(() => icon.classList.remove('heart-pop'), 450);
+                    } else {
+                        b.className = 'flex-1 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl text-lg sm:text-xl font-semibold transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-heart/20 bg-creme hover:bg-heartlight/70 text-ink border border-ink/10';
+                        icon.classList.remove('fill-heart', 'text-heart');
+                        icon.classList.add('fill-none', 'text-inksoft');
+                        label.textContent = 'Gefällt mir';
+                    }
+                });
+            });
+
+            // Event: Vorlesen
+            const speakBtn = article.querySelector(`[data-speak-btn="${uniqueRenderKey}"]`);
+            speakBtn.addEventListener('click', () => {
+                toggleSpeak(uniqueRenderKey, `${post.title}. ${post.text}`);
+            });
+
+            return article;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ------------------------------------------
+        // 8. FEED RENDERN & ENDLOS NACHLADEN
+        // ------------------------------------------
+        let renderCounter = 0;
+        function renderFeed(reset = true, shuffle = false) {
+            const feed = document.getElementById('feed-container');
+            if (reset) {
+                feed.innerHTML = '';
+            }
+
+            let posts = getAllPosts();
+            if (activeCategory !== 'Alles') {
+                posts = posts.filter(p => p.category === activeCategory);
+            }
+            if (shuffle) {
+                posts = shuffleArray(posts);
+            }
+
+            posts.forEach(post => {
+                renderCounter++;
+                const card = createPostCard(post, `${post.id}-${renderCounter}`);
+                feed.appendChild(card);
+            });
+        }
+
+        // Button "Mehr schöne Beiträge zeigen"
+        document.getElementById('load-more-btn').addEventListener('click', () => {
+            renderFeed(false, true);
+            showToast('Neue schöne Beiträge wurden geladen!');
+        });
+
+        // ------------------------------------------
+        // 9. FAMILIEN-MODAL (Öffnen, Tabs, Speichern)
+        // ------------------------------------------
+        const modal = document.getElementById('family-modal');
+        const openModalBtn = document.getElementById('open-family-modal');
+        const closeModalBtn = document.getElementById('close-family-modal');
+        const tabAddBtn = document.getElementById('tab-add-btn');
+        const tabInfoBtn = document.getElementById('tab-info-btn');
+        const tabAddContent = document.getElementById('tab-add-content');
+        const tabInfoContent = document.getElementById('tab-info-content');
+
+        openModalBtn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderCustomPostsList();
+        });
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        tabAddBtn.addEventListener('click', () => {
+            tabAddBtn.className = 'px-4 py-2 rounded-xl text-base font-semibold bg-sagelight text-sagedark transition-colors';
+            tabInfoBtn.className = 'px-4 py-2 rounded-xl text-base font-medium text-inksoft hover:bg-creme transition-colors';
+            tabAddContent.classList.remove('hidden');
+            tabInfoContent.classList.add('hidden');
+        });
+
+        tabInfoBtn.addEventListener('click', () => {
+            tabInfoBtn.className = 'px-4 py-2 rounded-xl text-base font-semibold bg-sagelight text-sagedark transition-colors';
+            tabAddBtn.className = 'px-4 py-2 rounded-xl text-base font-medium text-inksoft hover:bg-creme transition-colors';
+            tabInfoContent.classList.remove('hidden');
+            tabAddContent.classList.add('hidden');
+        });
+
+        // Neuen Familien-Beitrag speichern
+        document.getElementById('add-post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('post-title').value.trim();
+            const category = document.getElementById('post-category').value;
+            const text = document.getElementById('post-text').value.trim();
+            const image = document.getElementById('post-image').value.trim() || 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80';
+
+            if (!title || !text) return;
+
+            const newPost = {
+                id: 'custom-' + Date.now(),
+                title,
+                category,
+                text,
+                image,
+                source: 'Von der Familie'
+            };
+
+            customPosts.unshift(newPost);
+            localStorage.setItem('sm_custom_posts', JSON.stringify(customPosts));
+
+            document.getElementById('add-post-form').reset();
+            activeCategory = 'Alles';
+            renderFilters();
+            renderFeed(true);
+            renderCustomPostsList();
+            showToast('Beitrag wurde hinzugefügt!');
+        });
+
+        // Liste eigener Beiträge anzeigen (zum Löschen bei Bedarf)
+        function renderCustomPostsList() {
+            const section = document.getElementById('custom-posts-section');
+            const list = document.getElementById('custom-posts-list');
+            if (customPosts.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            list.innerHTML = '';
+
+            customPosts.forEach(post => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-creme border border-ink/5';
+                item.innerHTML = `
+                    <div class="truncate">
+                        <p class="font-semibold text-ink truncate text-sm">${escapeHtml(post.title)}</p>
+                        <p class="text-xs text-inksoft">${escapeHtml(post.category)}</p>
+                    </div>
+                    <button type="button" class="text-sm text-heart hover:underline font-medium shrink-0 px-2 py-1">
+                        Entfernen
+                    </button>
+                `;
+                item.querySelector('button').addEventListener('click', () => {
+                    customPosts = customPosts.filter(p => p.id !== post.id);
+                    localStorage.setItem('sm_custom_posts', JSON.stringify(customPosts));
+                    renderCustomPostsList();
+                    renderFeed(true);
+                    showToast('Beitrag entfernt.');
+                });
+                list.appendChild(item);
+            });
+        }
+
+        // ------------------------------------------
+        // 10. APP STARTEN
+        // ------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            initGreeting();
+            renderFilters();
+            renderFeed(true);
+        });
+    </script>
+</body>
+</html>
